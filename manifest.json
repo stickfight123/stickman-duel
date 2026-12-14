@@ -1,0 +1,9 @@
+{
+  "name": "Stickman Duel",
+  "short_name": "Stickman Duel",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#101a29",
+  "theme_color": "#111c2b",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
