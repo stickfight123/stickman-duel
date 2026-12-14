@@ -3,220 +3,233 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#111c2b">
+<meta name="theme-color" content="#101a29">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Stickman Duel">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon.svg">
 <title>Stickman Duel</title>
 <style>
 :root{color-scheme:dark;--bg:#101a29;--panel:#1b293b;--line:#34465b;--text:#f4f7fb;--muted:#9eafc2;--blue:#70d8f4;--red:#f18a8a;--gold:#f0ca73}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overscroll-behavior:none}
 body{padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);display:flex;justify-content:center}
-main{width:min(760px,100%);padding:12px 0 20px;display:flex;flex-direction:column;gap:12px}
+main{width:min(760px,100%);padding:12px 0 24px;display:flex;flex-direction:column;gap:11px}
 header{display:flex;justify-content:space-between;align-items:center}
 h1{font-size:20px;letter-spacing:.08em;margin:0;font-weight:900}
-.kicker,.small{font-size:11px;color:var(--muted)}
-button{font:inherit;color:var(--text);background:#233349;border:1px solid #40536a;border-radius:12px;padding:12px 8px;font-weight:750;touch-action:manipulation;user-select:none}
-button:active,button.selected{background:#35516b;border-color:var(--blue);transform:translateY(1px)}
+.small{font-size:11px;color:var(--muted)}
+button{font:inherit;color:var(--text);background:#233349;border:1px solid #40536a;border-radius:12px;padding:12px 8px;font-weight:800;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+button:active,button.active{background:#35516b;border-color:var(--blue)}
 button:disabled{opacity:.35}
 .topbtn{padding:9px 12px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.stat{background:var(--panel);border:1px solid var(--line);padding:10px;border-radius:12px}
-.stathead{display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:6px}
-.meter{height:9px;background:#435064;border-radius:99px;overflow:hidden;margin-bottom:7px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--panel);border:1px solid var(--line);padding:9px;border-radius:12px}
+.stathead{display:flex;justify-content:space-between;font-size:12px;font-weight:850;margin-bottom:6px}
+.meter{height:8px;background:#435064;border-radius:99px;overflow:hidden;margin-bottom:7px}
 .fill{height:100%;width:100%;transition:width .08s linear}
 .arena{position:relative;background:#152438;border:1px solid #3c5066;border-radius:14px;overflow:hidden}
 canvas{width:100%;height:auto;display:block;touch-action:pan-y}
-.banner{position:absolute;top:9px;left:0;right:0;text-align:center;font-size:11px;font-weight:900;letter-spacing:.12em;text-shadow:0 2px 4px #000}
+.banner{position:absolute;top:8px;left:0;right:0;text-align:center;font-size:11px;font-weight:900;letter-spacing:.12em;text-shadow:0 2px 4px #000;pointer-events:none}
 .statusrow{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:22px}
 #status{font-size:13px;font-weight:750}
 #range{font-size:11px;color:var(--muted);white-space:nowrap}
-.modes,.three,.two{display:grid;gap:8px}
+.modes,.two,.three{display:grid;gap:8px}
 .modes,.two{grid-template-columns:1fr 1fr}
 .three{grid-template-columns:repeat(3,1fr)}
 .section{font-size:10px;font-weight:900;letter-spacing:.13em;color:var(--muted);margin-bottom:-5px}
-.controls button{min-height:54px}
-.controls button span{display:block;font-size:10px;font-weight:500;color:#b9c7d5;margin-top:3px}
-#guardhint{font-size:11px;color:var(--muted);line-height:1.4}
+.controls button{min-height:55px}
+.controls button span{display:block;font-size:10px;font-weight:500;color:#c1cfdd;margin-top:3px}
 .overlay{position:absolute;inset:0;background:#07111dcc;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
 .overlay strong{font-size:30px;letter-spacing:.05em}
-.overlay p{max-width:280px;color:#c3d0dc;font-size:13px;line-height:1.5}
+.overlay p{max-width:290px;color:#c3d0dc;font-size:13px;line-height:1.5}
 .overlay button{min-width:170px;background:#2c5269;border-color:#76c9e5}
+.hint{font-size:11px;color:var(--muted);line-height:1.4}
+.rowhead{display:flex;align-items:center;justify-content:space-between}
+#attackdirs button.selected{background:#28516a;border:2px solid #70d8f4}
+#guarddirs button.selected{background:#59482b;border:2px solid #f0ca73}
 footer{font-size:10px;color:#8193a8;text-align:center}
 @media(min-width:600px){main{padding-top:22px}.controls button{min-height:48px}}
 </style>
 </head>
 <body>
 <main>
-<header><div><h1>STICKMAN DUEL</h1><div class="kicker">DIRECTIONAL COMBAT · MOBILE EDITION</div></div><button class="topbtn" id="restart">↻ Restart</button></header>
+<header><div><h1>STICKMAN DUEL</h1><div class="small">DIRECTIONAL COMBAT · MOBILE EDITION</div></div><button class="topbtn" id="restart">↻ Restart</button></header>
 <section class="stats">
  <div class="stat"><div class="stathead"><span>YOU</span><span id="php">100</span></div><div class="meter"><div class="fill" id="phbar" style="background:var(--blue)"></div></div><div class="small">STAMINA <b id="pst">100</b></div><div class="meter"><div class="fill" id="psbar" style="background:var(--gold)"></div></div></div>
  <div class="stat"><div class="stathead"><span id="enemylabel">RIVAL</span><span id="ehp">100</span></div><div class="meter"><div class="fill" id="ehbar" style="background:var(--red)"></div></div><div class="small">STAMINA <b id="est">100</b></div><div class="meter"><div class="fill" id="esbar" style="background:var(--gold)"></div></div></div>
 </section>
-<section class="arena"><canvas id="game" width="800" height="360"></canvas><div class="banner" id="banner">READY</div><div class="overlay" id="overlay"><strong>READY?</strong><p>Choose a mode, then start your fight. Move into range, read your rival's attack and match its direction to block or parry.</p><button id="start">START FIGHT</button></div></section>
+<section class="arena"><canvas id="game" width="800" height="360"></canvas><div class="banner" id="banner">READY</div><div class="overlay" id="overlay"><strong>READY?</strong><p>Choose a mode, then start. Move into range, read your rival's attack and match its direction to block or parry.</p><button id="start">START FIGHT</button></div></section>
 <div class="statusrow"><div id="status">Choose a mode to begin.</div><div id="range">Range: —</div></div>
-<div class="modes"><button id="duel" class="selected">ONE-ON-ONE</button><button id="survival">SURVIVAL</button></div>
-<div class="section">MOVEMENT</div>
-<div class="three controls"><button id="back">◀ BACK<span>Hold to retreat</span></button><button id="dodge">DODGE<span>Evade an attack</span></button><button id="forward">FORWARD ▶<span>Hold to approach</span></button></div>
-<div class="section">ATTACK DIRECTION</div>
-<div class="three controls" id="directions"><button data-dir="left">↙ LEFT</button><button data-dir="top" class="selected">↑ TOP</button><button data-dir="right">↘ RIGHT</button></div>
-<div class="two controls"><button id="light">LIGHT ATTACK<span>Fast · lower damage</span></button><button id="heavy">HEAVY ATTACK<span>Slow · higher damage</span></button></div>
-<div class="section">BLOCK / PARRY</div>
-<div class="three controls" id="guards"><button data-guard="left">◀ LEFT<span>Hold or tap</span></button><button data-guard="top">▲ TOP<span>Hold or tap</span></button><button data-guard="right">RIGHT ▶<span>Hold or tap</span></button></div>
-<div id="guardhint">Match the incoming direction to block. Tap the matching guard shortly before impact for a parry. A successful parry stuns your opponent.</div>
-<footer>Designed for touchscreens · Add to Home Screen from Safari for an app-like experience.</footer>
+<div class="modes"><button id="duel" class="active">ONE-ON-ONE</button><button id="survival">SURVIVAL</button></div>
+<div class="section">MOVEMENT — HOLD TO MOVE</div>
+<div class="three controls">
+ <button id="back">◀<span>RETREAT</span></button>
+ <button id="dodge">DODGE<span>Quick evade</span></button>
+ <button id="forward">▶<span>APPROACH</span></button>
+</div>
+<div class="rowhead"><div class="section">ATTACK STANCE</div><div class="hint">Select a direction, then attack</div></div>
+<div class="three controls" id="attackdirs">
+ <button data-dir="left">↙<span>LEFT</span></button>
+ <button data-dir="top" class="selected">↑<span>TOP</span></button>
+ <button data-dir="right">↘<span>RIGHT</span></button>
+</div>
+<div class="two controls">
+ <button id="light">LIGHT ATTACK<span>Quick · 12 damage</span></button>
+ <button id="heavy">HEAVY ATTACK<span>Slow · 23 damage</span></button>
+</div>
+<div class="rowhead"><div class="section">DEFENCE STANCE</div><div class="hint">Tap or hold to guard</div></div>
+<div class="three controls" id="guarddirs">
+ <button data-guard="left">◀<span>LEFT</span></button>
+ <button data-guard="top">▲<span>TOP</span></button>
+ <button data-guard="right">▶<span>RIGHT</span></button>
+</div>
+<div class="hint">A matching guard blocks. Raise the correct guard just before impact for a parry. Parrying stuns your opponent and gives you a chance to counter.</div>
+<div class="two"><button id="startagain">START / RESTART</button><button id="next" disabled>NEXT OPPONENT</button></div>
+<footer>Touch-first controls · Add this page to your iPhone Home Screen from Safari.</footer>
 </main>
 <script>
-(()=>{
+(function(){
 "use strict";
-const $=id=>document.getElementById(id), canvas=$("game"),ctx=canvas.getContext("2d");
-const W=800,H=360,FLOOR=278, dirs=["left","top","right"];
-let player,enemy,mode="duel",round=1,started=false,over=false,victory=false,move=0,guard="",selected="top",last=0,nextAI=0,particles=[],raf=0;
-let message="Choose a mode to begin.",messageUntil=0;
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), now=()=>performance.now();
-function say(s){message=s;messageUntil=now()+2100;$("status").textContent=s}
-function makeFighter(x,opponent){return{x,hp:100,st:100,opponent,attack:null,stun:0,dodge:0,vx:0,walk:0,phase:Math.random()*8,flash:0,guard:"",guardUntil:0}}
+var $=function(id){return document.getElementById(id);};
+var canvas=$("game"),ctx=canvas.getContext("2d");
+var player,enemy,mode="duel",round=1,started=false,over=false,victory=false;
+var move=0,guard="",selected="top",last=0,nextAI=0,particles=[],raf=0;
+var messageUntil=0;
+var clamp=function(v,a,b){return Math.max(a,Math.min(b,v));};
+var now=function(){return performance.now();};
+var dirs=["left","top","right"];
+function say(s){$("status").textContent=s;messageUntil=now()+2100;}
+function fighter(x,opponent){return{x:x,hp:100,st:100,opponent:opponent,attack:null,stun:0,dodge:0,vx:0,walk:0,phase:Math.random()*8,flash:0,guard:"",guardUntil:0};}
 function resetFight(){
- player=makeFighter(205,false);enemy=makeFighter(595,true);
- started=true;over=false;victory=false;guard="";move=0;particles=[];nextAI=now()+850;last=0;
- $("overlay").style.display="none";$("start").textContent="START FIGHT";
- $("enemylabel").textContent=mode==="duel"?"RIVAL":"ENEMY "+round;
- say(mode==="duel"?"Fight! Close the distance.":"Survive wave "+round+".");
+ player=fighter(205,false);enemy=fighter(595,true);started=true;over=false;victory=false;guard="";move=0;particles=[];nextAI=now()+850;last=0;
+ $("overlay").style.display="none";$("next").disabled=true;say(mode==="duel"?"Fight! Close the distance.":"Survive wave "+round+".");ui();
 }
 function chooseMode(m){
  mode=m;round=1;started=false;over=false;guard="";move=0;
- $("duel").classList.toggle("selected",m==="duel");$("survival").classList.toggle("selected",m==="survival");
- player=makeFighter(205,false);enemy=makeFighter(595,true);
+ $("duel").classList.toggle("active",m==="duel");$("survival").classList.toggle("active",m==="survival");
+ player=fighter(205,false);enemy=fighter(595,true);
  $("enemylabel").textContent=m==="duel"?"RIVAL":"ENEMY 1";
  $("overlay").style.display="flex";$("overlay").querySelector("strong").textContent=m==="duel"?"ONE-ON-ONE":"SURVIVAL";
- $("overlay").querySelector("p").textContent=m==="duel"?"Defeat your rival in a tactical duel. Read their attacks and use directional parries.":"Defeat each opponent. Your health carries into the next wave, so defend carefully.";
- $("start").textContent="START FIGHT";say(m==="duel"?"One opponent. One duel.":"How many opponents can you defeat?");
- draw();ui();
+ $("overlay").querySelector("p").textContent=m==="duel"?"Defeat your rival in a tactical duel. Read their attacks and use directional parries.":"Defeat each opponent. Your health carries into the next wave.";
+ $("start").textContent="START FIGHT";say(m==="duel"?"One opponent. One duel.":"How many opponents can you defeat?");draw();ui();
 }
-function start(){round=1;resetFight();ui()}
-function attack(f,dir,heavy){
+function attack(f,d,heavy){
  if(!started||over||f.attack||f.stun>0||f.dodge>0)return;
- let cost=heavy?27:13;
- if(f.st<cost){if(f===player)say("Not enough stamina.");return}
- f.st-=cost;f.attack={dir,heavy,start:now(),wind:heavy?720:390,active:heavy?190:145,hit:false};
+ var cost=heavy?27:13;if(f.st<cost){if(f===player)say("Not enough stamina.");return;}
+ f.st-=cost;f.attack={dir:d,heavy:heavy,start:now(),wind:heavy?720:390,active:heavy?190:145,hit:false};
  if(f===player)say(heavy?"Heavy attack winding up...":"Light attack winding up...");
 }
-function burst(x,y,color){for(let i=0;i<9;i++){let a=Math.random()*Math.PI*2,s=40+Math.random()*120;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.38,color})}}
-function finish(target,amount){
- target.hp=clamp(target.hp-amount,0,100);target.stun=.27;target.flash=.2;target.vx+=(target.opponent?85:-85);burst(target.x,FLOOR-105,"#ffe2a0");
+function burst(x,y,color){for(var i=0;i<9;i++){var a=Math.random()*Math.PI*2,s=40+Math.random()*120;particles.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.38,color:color});}}
+function damage(target,n){
+ target.hp=clamp(target.hp-n,0,100);target.stun=.27;target.flash=.2;target.vx+=target.opponent?85:-85;burst(target.x,150,"#ffe2a0");
  if(target.hp<=0){
   if(target===enemy){
-   if(mode==="survival"){over=true;victory=true;$("next").disabled=false;$("next").textContent="NEXT OPPONENT";say("Wave "+round+" cleared!");}
+   if(mode==="survival"){over=true;victory=true;$("next").disabled=false;say("Wave "+round+" cleared!");}
    else{over=true;victory=true;say("VICTORY! You won the duel.");}
   }else{over=true;victory=false;say("DEFEAT. Restart to try again.");}
  }
 }
 function resolve(f,target){
- const a=f.attack;if(!a||a.hit)return;
- const elapsed=now()-a.start;if(elapsed<a.wind||elapsed>a.wind+a.active)return;
- a.hit=true;
- if(Math.abs(f.x-target.x)>175){if(f===player)say("Miss! Get closer.");return}
- if(target.dodge>0){if(f===enemy)say("You dodged!");return}
+ var a=f.attack;if(!a||a.hit)return;var elapsed=now()-a.start;
+ if(elapsed<a.wind||elapsed>a.wind+a.active)return;a.hit=true;
+ if(Math.abs(f.x-target.x)>178){if(f===player)say("Miss! Get closer.");return;}
+ if(target.dodge>0){if(f===enemy)say("You dodged!");return;}
  if(target===player&&guard===a.dir){
-  const remaining=a.start+a.wind-now();
-  if(remaining>=0&&remaining<=180){enemy.stun=.9;enemy.attack=null;player.st=clamp(player.st+15,0,100);burst(player.x,FLOOR-125,"#fff0a0");say("PERFECT PARRY! Counterattack!")}
-  else{player.st=clamp(player.st-9,0,100);say("BLOCKED!")}
-  return;
+  var rem=a.start+a.wind-now();
+  if(rem>=0&&rem<=180){enemy.stun=.85;enemy.attack=null;player.st=clamp(player.st+15,0,100);burst(player.x,150,"#fff0a0");say("PERFECT PARRY! Counterattack!");}
+  else{player.st=clamp(player.st-9,0,100);say("BLOCKED!");}return;
  }
- if(target===enemy&&enemy.guard===a.dir){say("Enemy blocked your attack.");player.st=clamp(player.st-6,0,100);return}
- finish(target,a.heavy?23:12);say(f===player?(a.heavy?"HEAVY HIT!":"HIT CONFIRMED!"):"Enemy hit you!");
+ if(target===enemy&&enemy.guard===a.dir){say("Enemy blocked your attack.");return;}
+ damage(target,a.heavy?23:12);say(f===player?(a.heavy?"HEAVY HIT!":"HIT CONFIRMED!"):"Enemy hit you!");
 }
 function updateFighter(f,dt,isPlayer){
- f.stun=Math.max(0,f.stun-dt);f.dodge=Math.max(0,f.dodge-dt);f.flash=Math.max(0,f.flash-dt);
- f.st=clamp(f.st+dt*9,0,100);
- if(isPlayer){if(move&&!f.attack&&f.stun<=0)f.vx+=move*720*dt;else f.vx*=Math.pow(.001,dt)}
- else{if(!f.attack&&f.stun<=0&&Math.abs(enemy.x-player.x)>158)f.vx+=(player.x>f.x?1:-1)*400*dt;else f.vx*=Math.pow(.0008,dt)}
+ f.stun=Math.max(0,f.stun-dt);f.dodge=Math.max(0,f.dodge-dt);f.flash=Math.max(0,f.flash-dt);f.st=clamp(f.st+dt*9,0,100);
+ if(isPlayer){if(move&&!f.attack&&f.stun<=0)f.vx+=move*720*dt;else f.vx*=Math.pow(.001,dt);}
+ else{if(!f.attack&&f.stun<=0&&Math.abs(enemy.x-player.x)>158)f.vx+=(player.x>f.x?1:-1)*400*dt;else f.vx*=Math.pow(.0008,dt);}
  f.vx=clamp(f.vx,-220,220);f.x=clamp(f.x+f.vx*dt,45,755);f.walk=Math.min(1,Math.abs(f.vx)/180);f.phase+=Math.abs(f.vx)*dt*.05;
 }
 function ai(t){
  if(!started||over||enemy.attack||enemy.stun>0||t<nextAI)return;
- if(Math.abs(enemy.x-player.x)>175){enemy.vx+=(player.x>enemy.x?1:-1)*110;nextAI=t+130;return}
- let d=dirs[Math.floor(Math.random()*3)];
- if(player.attack&&Math.random()<.22){enemy.guard=d;enemy.guardUntil=t+470}
- else{enemy.guard="";attack(enemy,d,Math.random()<.3)}
+ if(Math.abs(enemy.x-player.x)>175){enemy.vx+=(player.x>enemy.x?1:-1)*110;nextAI=t+130;return;}
+ var d=dirs[Math.floor(Math.random()*3)];
+ if(player.attack&&Math.random()<.22){enemy.guard=d;enemy.guardUntil=t+470;}
+ else{enemy.guard="";attack(enemy,d,Math.random()<.3);}
  nextAI=t+1250+Math.random()*650;
 }
-function limb(x,y,x2,y2,width,color){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke()}
+function limb(x,y,x2,y2,w,col){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke();}
 function drawFighter(f){
- const x=f.x,base=FLOOR,col=f.flash>0?"#fff":f.opponent?"#f18b8b":"#70d8f4",bob=f.walk>.05?Math.sin(f.phase)*3:0;
- const head=base-151+bob,shoulder=base-119+bob,hip=base-63+bob,stride=f.walk>.05?Math.sin(f.phase)*10:0;
+ var x=f.x,base=278,col=f.flash>0?"#fff":f.opponent?"#f18b8b":"#70d8f4",bob=f.walk>.05?Math.sin(f.phase)*3:0;
+ var head=base-151+bob,shoulder=base-119+bob,hip=base-63+bob,stride=f.walk>.05?Math.sin(f.phase)*10:0;
  ctx.fillStyle="#0005";ctx.beginPath();ctx.ellipse(x,base+3,26,6,0,0,Math.PI*2);ctx.fill();
- ctx.strokeStyle=col;ctx.lineCap="round";
- ctx.beginPath();ctx.arc(x,head,14,0,Math.PI*2);ctx.lineWidth=7;ctx.stroke();
+ ctx.strokeStyle=col;ctx.lineWidth=7;ctx.beginPath();ctx.arc(x,head,14,0,Math.PI*2);ctx.stroke();
  limb(x,shoulder,x,hip,9,col);
- const lx=x-9+stride,rx=x+9-stride;
+ var lx=x-9+stride,rx=x+9-stride;
  limb(x-4,hip,lx,base-27,7,col);limb(lx,base-27,lx-5,base,6,col);limb(lx-5,base,lx+8,base,5,col);
  limb(x+4,hip,rx,base-27,7,col);limb(rx,base-27,rx+5,base,6,col);limb(rx+5,base,rx+18,base,5,col);
- let hx=x+(f.opponent?-34:34),hy=shoulder+32;
- if(f===player&&guard){hx=x+42;hy=guard==="top"?head-18:guard==="left"?shoulder-5:shoulder+40}
- const a=f.attack;
- if(a){let elapsed=now()-a.start;if(elapsed<a.wind){hx=x+(f.opponent?18:-18);hy=shoulder+44}else if(elapsed<=a.wind+a.active){hx=x+(f.opponent?-64:64);hy=a.dir==="top"?head-42:a.dir==="left"?shoulder+15:shoulder+53}}
- limb(x,shoulder,x+(f.opponent?24:-24),shoulder+30,7,col);
- limb(x+(f.opponent?24:-24),shoulder+30,x+(f.opponent?31:-31),shoulder+49,6,col);
- limb(x,shoulder,hx,hy,7,col);
- if(a&&now()-a.start>=a.wind&&now()-a.start<=a.wind+a.active){let tx=x+(f.opponent?-116:116),ty=hy-10;limb(hx,hy,tx,ty,3,"#f5d58d");ctx.fillStyle="#ffe3a3";ctx.beginPath();ctx.arc(tx,ty,5,0,7);ctx.fill()}
- if(f.stun>0){ctx.fillStyle="#ffe29b";ctx.font="bold 18px sans-serif";ctx.textAlign="center";ctx.fillText("✦",x,head-24)}
+ var hx=x+(f.opponent?-34:34),hy=shoulder+32,a=f.attack;
+ if(f===player&&guard){hx=x+42;hy=guard==="top"?head-18:guard==="left"?shoulder-5:shoulder+40;}
+ if(a){var elapsed=now()-a.start;if(elapsed<a.wind){hx=x+(f.opponent?18:-18);hy=shoulder+44;}else if(elapsed<=a.wind+a.active){hx=x+(f.opponent?-64:64);hy=a.dir==="top"?head-42:a.dir==="left"?shoulder+15:shoulder+53;}}
+ limb(x,shoulder,x+(f.opponent?24:-24),shoulder+30,7,col);limb(x+(f.opponent?24:-24),shoulder+30,x+(f.opponent?31:-31),shoulder+49,6,col);limb(x,shoulder,hx,hy,7,col);
+ if(a&&now()-a.start>=a.wind&&now()-a.start<=a.wind+a.active){var tx=x+(f.opponent?-116:116),ty=hy-10;limb(hx,hy,tx,ty,3,"#f5d58d");}
+ if(f.stun>0){ctx.fillStyle="#ffe29b";ctx.font="bold 18px sans-serif";ctx.textAlign="center";ctx.fillText("✦",x,head-24);}
 }
 function draw(){
- ctx.clearRect(0,0,W,H);let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#142337");g.addColorStop(.72,"#30485d");g.addColorStop(.73,"#65727c");g.addColorStop(1,"#344451");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- ctx.strokeStyle="#ffffff12";for(let i=0;i<9;i++){ctx.beginPath();ctx.moveTo(i*100,FLOOR);ctx.lineTo(400+(i-4)*100,H);ctx.stroke()}
- ctx.strokeStyle="#a8b6c1";ctx.beginPath();ctx.moveTo(0,FLOOR);ctx.lineTo(W,FLOOR);ctx.stroke();
+ ctx.clearRect(0,0,800,360);var g=ctx.createLinearGradient(0,0,0,360);g.addColorStop(0,"#142337");g.addColorStop(.72,"#30485d");g.addColorStop(.73,"#65727c");g.addColorStop(1,"#344451");ctx.fillStyle=g;ctx.fillRect(0,0,800,360);
+ ctx.strokeStyle="#ffffff12";for(var i=0;i<9;i++){ctx.beginPath();ctx.moveTo(i*100,278);ctx.lineTo(400+(i-4)*100,360);ctx.stroke();}
+ ctx.strokeStyle="#a8b6c1";ctx.beginPath();ctx.moveTo(0,278);ctx.lineTo(800,278);ctx.stroke();
  drawFighter(player);drawFighter(enemy);
- particles.forEach(q=>{ctx.globalAlpha=clamp(q.life/.38,0,1);ctx.fillStyle=q.color;ctx.beginPath();ctx.arc(q.x,q.y,3,0,7);ctx.fill()});ctx.globalAlpha=1;
- if(enemy.attack){let rem=enemy.attack.start+enemy.attack.wind-now();ctx.fillStyle=rem<180?"#ffe29b":"#ffd0bd";ctx.font="bold 14px sans-serif";ctx.textAlign="center";ctx.fillText(enemy.attack.dir.toUpperCase()+" ATTACK",enemy.x,49);if(rem>0&&rem<180){ctx.strokeStyle="#ffe29b";ctx.lineWidth=3;ctx.beginPath();ctx.arc(enemy.x,91,22,0,7);ctx.stroke()}}
- if(over){ctx.fillStyle="#07111dbb";ctx.fillRect(0,0,W,H);ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="900 42px system-ui";ctx.fillText(victory?"VICTORY":"DEFEAT",W/2,160);ctx.font="15px system-ui";ctx.fillText(mode==="survival"&&victory?"Wave "+round+" complete":"Tap restart to fight again",W/2,190)}
+ particles.forEach(function(q){ctx.globalAlpha=clamp(q.life/.38,0,1);ctx.fillStyle=q.color;ctx.beginPath();ctx.arc(q.x,q.y,3,0,7);ctx.fill();});ctx.globalAlpha=1;
+ if(enemy.attack){var rem=enemy.attack.start+enemy.attack.wind-now();ctx.fillStyle=rem<180?"#ffe29b":"#ffd0bd";ctx.font="bold 14px sans-serif";ctx.textAlign="center";ctx.fillText(enemy.attack.dir.toUpperCase()+" ATTACK",enemy.x,49);if(rem>0&&rem<180){ctx.strokeStyle="#ffe29b";ctx.lineWidth=3;ctx.beginPath();ctx.arc(enemy.x,91,22,0,7);ctx.stroke();}}
+ if(over){ctx.fillStyle="#07111dbb";ctx.fillRect(0,0,800,360);ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="900 42px system-ui";ctx.fillText(victory?"VICTORY":"DEFEAT",400,165);}
 }
 function ui(){
- $("php").textContent=Math.ceil(player.hp);$("ehp").textContent=Math.ceil(enemy.hp);
- $("phbar").style.width=player.hp+"%";$("ehbar").style.width=enemy.hp+"%";
- $("pst").textContent=Math.ceil(player.st);$("est").textContent=Math.ceil(enemy.st);
- $("psbar").style.width=player.st+"%";$("esbar").style.width=enemy.st+"%";
+ if(!player||!enemy)return;
+ $("php").textContent=Math.ceil(player.hp);$("ehp").textContent=Math.ceil(enemy.hp);$("phbar").style.width=player.hp+"%";$("ehbar").style.width=enemy.hp+"%";
+ $("pst").textContent=Math.ceil(player.st);$("est").textContent=Math.ceil(enemy.st);$("psbar").style.width=player.st+"%";$("esbar").style.width=enemy.st+"%";
  $("range").textContent="Range: "+Math.round(Math.abs(enemy.x-player.x));
  $("banner").textContent=over?(victory?"ROUND WON":"FIGHT OVER"):enemy.attack?"INCOMING "+enemy.attack.dir.toUpperCase():player.attack?"ATTACKING":guard?"GUARDING":"ROUND "+round;
- if(messageUntil<now()&&!over)$("status").textContent=enemy.attack?"Watch the "+enemy.attack.dir+" attack.":"";
 }
 function loop(t){
- let dt=last?Math.min((t-last)/1000,.035):0;last=t;
+ var dt=last?Math.min((t-last)/1000,.035):0;last=t;
  if(started&&!over){
   updateFighter(player,dt,true);updateFighter(enemy,dt,false);
-  if(Math.abs(player.x-enemy.x)<58){let push=(58-Math.abs(player.x-enemy.x))/2;if(player.x<enemy.x){player.x-=push;enemy.x+=push}else{player.x+=push;enemy.x-=push}}
+  if(Math.abs(player.x-enemy.x)<58){var push=(58-Math.abs(player.x-enemy.x))/2;if(player.x<enemy.x){player.x-=push;enemy.x+=push;}else{player.x+=push;enemy.x-=push;}}
   resolve(player,enemy);resolve(enemy,player);
-  [player,enemy].forEach(f=>{if(f.attack&&now()>f.attack.start+f.attack.wind+f.attack.active+(f.attack.heavy?460:280))f.attack=null});
-  ai(t);
-  if(enemy.guardUntil&&t>enemy.guardUntil)enemy.guard="";
+  [player,enemy].forEach(function(f){if(f.attack&&now()>f.attack.start+f.attack.wind+f.attack.active+(f.attack.heavy?460:280))f.attack=null;});
+  ai(t);if(enemy.guardUntil&&t>enemy.guardUntil)enemy.guard="";
  }
- particles=particles.filter(q=>q.life>0);particles.forEach(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=180*dt;q.life-=dt});
+ particles=particles.filter(function(q){return q.life>0;});particles.forEach(function(q){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=180*dt;q.life-=dt;});
  ui();draw();raf=requestAnimationFrame(loop);
 }
-function holdButton(el,on,off){
- el.addEventListener("pointerdown",ev=>{ev.preventDefault();on();el.classList.add("selected");try{el.setPointerCapture(ev.pointerId)}catch(_){}});
- ["pointerup","pointercancel","lostpointercapture"].forEach(type=>el.addEventListener(type,()=>{off();el.classList.remove("selected")}));
+function hold(el,on,off){
+ var active=false;
+ function down(ev){if(active)return;active=true;ev.preventDefault();on();el.classList.add("active");}
+ function up(){if(!active)return;active=false;off();el.classList.remove("active");}
+ el.addEventListener("pointerdown",down,{passive:false});
+ el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);el.addEventListener("pointerleave",up);
+ el.addEventListener("touchstart",down,{passive:false});el.addEventListener("touchend",up);el.addEventListener("touchcancel",up);
 }
-holdButton($("back"),()=>move=-1,()=>{if(move===-1)move=0});
-holdButton($("forward"),()=>move=1,()=>{if(move===1)move=0});
-$("dodge").addEventListener("click",()=>{if(!started||over||player.st<18||player.dodge>0)return;player.st-=18;player.dodge=.36;player.x=clamp(player.x+(player.x<enemy.x?-1:1)*70,45,755);say("DODGE!")});
-$("light").addEventListener("click",()=>attack(player,selected,false));
-$("heavy").addEventListener("click",()=>attack(player,selected,true));
-document.querySelectorAll("#directions [data-dir]").forEach(b=>b.addEventListener("click",()=>{selected=b.dataset.dir;document.querySelectorAll("#directions button").forEach(x=>x.classList.toggle("selected",x===b))}));
-document.querySelectorAll("#guards [data-guard]").forEach(b=>holdButton(b,()=>{guard=b.dataset.guard;player.guard=guard;const a=enemy.attack;if(a&&a.dir===guard){let rem=a.start+a.wind-now();if(rem>0&&rem<=180){enemy.stun=.85;enemy.attack=null;player.st=clamp(player.st+15,0,100);burst(player.x,FLOOR-120,"#fff0a0");say("PERFECT PARRY!");}}},()=>{if(guard===b.dataset.guard){guard="";player.guard=""}}));
-$("duel").addEventListener("click",()=>chooseMode("duel"));
-$("survival").addEventListener("click",()=>chooseMode("survival"));
-$("start").addEventListener("click",start);$("restart").addEventListener("click",()=>{round=1;resetFight()});
-$("next").addEventListener("click",()=>{if(mode!=="survival"||!over||!victory)return;round++;player.hp=clamp(player.hp+28,0,100);player.st=100;enemy=makeFighter(595,true);over=false;victory=false;guard="";nextAI=now()+850;$("overlay").style.display="none";$("next").disabled=true;$("enemylabel").textContent="ENEMY "+round;say("Wave "+round+"! A new opponent approaches.")});
-let keys={};
-window.addEventListener("keydown",ev=>{let k=ev.key.toLowerCase();if(keys[k])return;keys[k]=true;if(k==="a")move=-1;if(k==="d")move=1;if(k==="1")selected="left";if(k==="2")selected="top";if(k==="3")selected="right";if(k==="j")attack(player,selected,false);if(k==="k")attack(player,selected,true);if(k==="q")guard="left";if(k==="w")guard="top";if(k==="e")guard="right";if(k===" "){if(player.st>=18&&!over){player.st-=18;player.dodge=.36;player.x=clamp(player.x+(player.x<enemy.x?-1:1)*70,45,755)}}});
-window.addEventListener("keyup",ev=>{let k=ev.key.toLowerCase();delete keys[k];if((k==="a"&&move===-1)||(k==="d"&&move===1))move=0;if(k==="q"||k==="w"||k==="e")guard=""});
-window.addEventListener("blur",()=>{move=0;guard=""});
-player=makeFighter(205,false);enemy=makeFighter(595,true);draw();ui();raf=requestAnimationFrame(loop);
-if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+hold($("back"),function(){move=-1;},function(){if(move===-1)move=0;});
+hold($("forward"),function(){move=1;},function(){if(move===1)move=0;});
+$("dodge").addEventListener("click",function(){if(!started||over||player.st<18||player.dodge>0)return;player.st-=18;player.dodge=.36;player.x=clamp(player.x+(player.x<enemy.x?-1:1)*70,45,755);say("DODGE!");});
+$("light").addEventListener("click",function(){attack(player,selected,false);});
+$("heavy").addEventListener("click",function(){attack(player,selected,true);});
+document.querySelectorAll("#attackdirs [data-dir]").forEach(function(b){b.addEventListener("click",function(){selected=b.dataset.dir;document.querySelectorAll("#attackdirs button").forEach(function(x){x.classList.toggle("selected",x===b);});});});
+document.querySelectorAll("#guarddirs [data-guard]").forEach(function(b){
+ var d=b.dataset.guard;
+ hold(b,function(){guard=d;player.guard=d;var a=enemy.attack;if(a&&a.dir===d){var rem=a.start+a.wind-now();if(rem>=0&&rem<=180){enemy.stun=.85;enemy.attack=null;player.st=clamp(player.st+15,0,100);burst(player.x,155,"#fff0a0");say("PERFECT PARRY!");}}},function(){if(guard===d){guard="";player.guard="";}});
+});
+$("duel").addEventListener("click",function(){chooseMode("duel");});
+$("survival").addEventListener("click",function(){chooseMode("survival");});
+$("start").addEventListener("click",function(){round=1;resetFight();});
+$("startagain").addEventListener("click",function(){round=1;resetFight();});
+$("restart").addEventListener("click",function(){round=1;resetFight();});
+$("next").addEventListener("click",function(){if(mode!=="survival"||!over||!victory)return;round++;player.hp=clamp(player.hp+28,0,100);player.st=100;enemy=fighter(595,true);over=false;victory=false;guard="";nextAI=now()+850;$("next").disabled=true;$("enemylabel").textContent="ENEMY "+round;$("overlay").style.display="none";say("Wave "+round+"!");});
+window.addEventListener("keydown",function(ev){var k=ev.key.toLowerCase();if(k==="a")move=-1;if(k==="d")move=1;if(k==="1")selected="left";if(k==="2")selected="top";if(k==="3")selected="right";if(k==="j")attack(player,selected,false);if(k==="k")attack(player,selected,true);if(k==="q")guard="left";if(k==="w")guard="top";if(k==="e")guard="right";});
+window.addEventListener("keyup",function(ev){var k=ev.key.toLowerCase();if((k==="a"&&move===-1)||(k==="d"&&move===1))move=0;if(k==="q"||k==="w"||k==="e")guard="";});
+window.addEventListener("blur",function(){move=0;guard="";});
+player=fighter(205,false);enemy=fighter(595,true);draw();ui();raf=requestAnimationFrame(loop);
 })();
 </script>
 </body>
